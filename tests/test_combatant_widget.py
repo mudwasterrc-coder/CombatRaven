@@ -694,3 +694,16 @@ def test_combatant_widget_shows_health_tag(qtbot):
     widget.damage_button.click()
 
     assert widget.health_tag.text() == "DOWN"
+
+def test_combatant_widget_can_request_save_to_library(qtbot):
+    fighter = Combatant(name="Fighter", initiative=15, current_hp=30, max_hp=30)
+    widget = CombatantWidget(fighter)
+    qtbot.addWidget(widget)
+
+    received = []
+    widget.save_to_library_requested.connect(received.append)
+
+    widget.save_to_library_action.trigger()
+
+    assert received == [fighter]
+    assert widget.save_to_library_action in widget.menu_button.menu().actions()

@@ -16,6 +16,7 @@ class CombatantWidget(QFrame):
     drop_concentration_requested = Signal(Combatant)
     concentrate_requested = Signal(Combatant)
     went_down = Signal(Combatant)
+    save_to_library_requested = Signal(Combatant)
 
     def __init__(
         self,
@@ -45,6 +46,11 @@ class CombatantWidget(QFrame):
         self.menu_button.setText("⋯")
 
         menu = QMenu(self)
+
+        self.save_to_library_action = menu.addAction("SAVE TO LIBRARY")
+        self.save_to_library_action.triggered.connect(
+            lambda: self.save_to_library_requested.emit(self.combatant)
+        )
 
         self.edit_action = menu.addAction("EDIT")
         self.edit_action.triggered.connect(
