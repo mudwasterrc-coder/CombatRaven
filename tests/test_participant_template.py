@@ -1,5 +1,6 @@
 from combat_raven.models.participant_template import ParticipantTemplate
 from combat_raven.models.combatant import CombatantType
+from combat_raven.models.combatant import Combatant
 
 
 def test_participant_template_stores_reusable_data():
@@ -147,3 +148,24 @@ def test_template_numbers_copies_from_a_given_number():
     lone = goblin.create_combatants(count=1, initiative=9, first_number=3)
 
     assert [g.name for g in lone] == ["Goblin 3"]
+
+def test_template_can_be_made_from_a_combatant():
+    wizard = Combatant(
+        name="Wizard",
+        initiative=15,
+        current_hp=6,
+        max_hp=18,
+        legendary_action_limit=0,
+        concentration_limit=2,
+        combatant_type=CombatantType.ALLY,
+    )
+
+    template = ParticipantTemplate.from_combatant(wizard, initiative_bonus=3)
+
+    assert template.name == "Wizard"
+    assert template.combatant_type == CombatantType.ALLY
+    assert template.max_hp == 18
+    assert template.legendary_action_limit == 0
+    assert template.concentration_limit == 2
+    assert template.initiative_bonus == 3
+    assert template.id != wizard.id

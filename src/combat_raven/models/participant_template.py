@@ -58,3 +58,17 @@ class ParticipantTemplate:
             combatants.append(combatant)
 
         return combatants
+
+    @classmethod
+    def from_combatant(cls, combatant: Combatant, initiative_bonus: int = 0) -> "ParticipantTemplate":
+        """
+        Creates a template from a combatant already in the combat.
+        """
+        return cls(
+            name=combatant.name,
+            combatant_type=combatant.combatant_type,
+            max_hp=combatant.max_hp,
+            initiative_bonus=initiative_bonus,
+            legendary_action_limit=combatant.legendary_action_limit,
+            concentration_limit=combatant.concentration_limit,
+        )
