@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon
 
+from combat_raven.storage.participant_storage import ParticipantStorage
 from combat_raven.ui.theme import RAVEN_LOGO
 from combat_raven.models.combat import Combat
 from combat_raven.models.combatant import Combatant
@@ -23,6 +24,8 @@ from combat_raven.ui.open_combat_dialog import OpenCombatDialog
 from combat_raven.ui.new_combat_dialog import NewCombatDialog
 from combat_raven.ui.unsaved_changes_dialog import UnsavedChangesDialog
 from combat_raven.ui.concentration_dialog import ConcentrationDialog
+from combat_raven.models.participant_template import ParticipantTemplate
+from combat_raven.storage.participant_storage import ParticipantStorage
 
 
 class MainWindow(QMainWindow):
@@ -34,11 +37,13 @@ class MainWindow(QMainWindow):
             self,
             combat: Combat,
             combat_repository: CombatRepository | None = None,
-            ) -> None:
+            participant_storage: ParticipantStorage | None = None,
+        ) -> None:
         super().__init__()
 
         self.combat = combat
         self.combat_repository = combat_repository
+        self.participant_storage = participant_storage
         self.has_unsaved_changes = False
 
         self.setWindowTitle("Combat Raven")
@@ -556,3 +561,27 @@ class MainWindow(QMainWindow):
             dialog.apply_changes()
             self.has_unsaved_changes = True
             self.refresh()
+
+    def save_to_library(self, combatant: Combatant) -> None:
+        """
+        Saves a combatant as a reusable template in the participant library.
+        """
+        bonus, ok = QInputDialog.getInt(
+            self,
+            "Save to library",
+            f"Initiative bonus for {combatant.name}:",
+            0,
+            -10,
+            20,
+        )
+
+        if not ok:
+            return
+
+        template = ParticipantTemplate.from_combatant(combatant, initiative_bonus=bonus)
+
+        library = self.participant_storage.load()
+        library.add(template)
+        self.participant_storage.save(library)
+
+        self.status_label.setText(f"SAVED TO LIBRARY: {combatant.name}")

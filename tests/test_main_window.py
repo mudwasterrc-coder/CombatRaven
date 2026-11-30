@@ -10,6 +10,7 @@ from combat_raven.repositories.combat_repository import CombatRepository
 from combat_raven.models.effect import Effect
 from combat_raven.models.effect_template import EffectTemplate
 from combat_raven.ui.unsaved_changes_dialog import UnsavedChangesDialog
+from combat_raven.storage.participant_storage import ParticipantStorage
 
 
 def test_main_window_can_start_with_no_combatants(qtbot):
@@ -2059,3 +2060,32 @@ def test_main_window_shows_raven_logo_and_title(qtbot):
 
     assert not window.logo_label.pixmap().isNull()
     assert window.title_label.text() == "Combat Raven"
+
+def test_save_to_library_stores_a_template(qtbot, monkeypatch, tmp_path):
+    storage = ParticipantStorage(tmp_path / "participants.json")
+    combat = Combat(name="Cripta de Strahd")
+    wizard = Combatant(
+        name="Wizard",
+        initiative=15,
+        current_hp=6,
+        max_hp=18,
+        concentration_limit=2,
+    )
+    combat.add_combatant(wizard)
+
+    window = MainWindow(combat, participant_storage=storage)
+    qtbot.addWidget(window)
+
+    monkeypatch.setattr(
+        "combat_raven.ui.main_window.QInputDialog.getInt",
+        lambda *args, **kwargs: (3, True),
+    )
+
+    window.save_to_library(wizard)
+
+    saved = storage.load().get_by_name("Wizard")
+
+    assert saved is not None
+    assert saved.max_hp == 18
+    assert saved.concentration_limit == 2
+    assert saved.initiative_bonus == 3
