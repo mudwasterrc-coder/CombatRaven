@@ -169,6 +169,10 @@ class MainWindow(QMainWindow):
                 self.edit_combatant
             )
 
+            widget.save_to_library_requested.connect(
+                self.save_to_library
+            )
+
             widget.move_requested.connect(
                 self.move_combatant
             )

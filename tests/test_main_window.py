@@ -2089,3 +2089,22 @@ def test_save_to_library_stores_a_template(qtbot, monkeypatch, tmp_path):
     assert saved.max_hp == 18
     assert saved.concentration_limit == 2
     assert saved.initiative_bonus == 3
+
+def test_card_menu_saves_combatant_to_library(qtbot, monkeypatch, tmp_path):
+    storage = ParticipantStorage(tmp_path / "participants.json")
+    combat = Combat()
+    goblin = Combatant(name="Goblin", initiative=12, current_hp=7, max_hp=7)
+    combat.add_combatant(goblin)
+
+    window = MainWindow(combat, participant_storage=storage)
+    qtbot.addWidget(window)
+
+    monkeypatch.setattr(
+        "combat_raven.ui.main_window.QInputDialog.getInt",
+        lambda *args, **kwargs: (2, True),
+    )
+
+    card = window.combatants_layout.itemAt(0).widget()
+    card.save_to_library_action.trigger()
+
+    assert storage.load().get_by_name("Goblin") is not None
