@@ -310,3 +310,25 @@ UI bugs: unsaved changes (ADD / END TURN / closeEvent), rename CANCEL, rename ov
 - Edition-friendly conditions: free text plus suggested lists (2014 / 2024), exhaustion counter.
 - Later, before publishing: choose a license, SRD 5.2 attribution, packaging (PyInstaller,
   include assets as package data).
+
+## 2026-11-30
+
+### Added
+- ParticipantTemplate.from_combatant(combatant, initiative_bonus): a healthy template
+  (max HP, type, legendary actions, concentration slots), new id; current HP and the
+  rolled initiative are not copied.
+- "⋯ → Save to library" on each card: asks for the initiative bonus and stores the
+  template in the library file.
+- build_window(data_dir): encounters in data_dir/encounters, library in
+  data_dir/participants.json (~/CombatRaven by default).
+
+### Tests
+316 passing.
+
+### Next
+- "FROM LIBRARY" button: choose a template, count, proposed initiative (d20 + bonus,
+  rerollable, DM can override); uses Combat.add_from_template.
+- Later: edit/remove templates in the library.
+- Edition-friendly conditions: free text plus suggested lists (2014 / 2024), exhaustion counter.
+- Later, before publishing: choose a license, SRD 5.2 attribution, packaging (PyInstaller,
+  include assets as package data).
