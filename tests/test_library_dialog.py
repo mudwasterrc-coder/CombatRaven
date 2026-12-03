@@ -57,3 +57,21 @@ def test_roll_button_rerolls_initiative(qtbot):
 
     dialog.roll_button.click()
     assert dialog.initiative_input.value() == 20
+
+def test_library_dialog_returns_the_dms_choice(qtbot):
+    dialog = LibraryDialog(make_templates(), d20=lambda: 10)
+    qtbot.addWidget(dialog)
+
+    accepted = []
+    dialog.accepted.connect(lambda: accepted.append(True))
+
+    dialog.template_list.setCurrentRow(0)
+    dialog.count_input.setValue(3)
+    dialog.initiative_input.setValue(16)
+
+    dialog.add_button.click()
+
+    assert accepted == [True]
+    assert dialog.selected_template().name == "Goblin"
+    assert dialog.count_input.value() == 3
+    assert dialog.initiative_input.value() == 16

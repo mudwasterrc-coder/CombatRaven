@@ -34,12 +34,19 @@ class LibraryDialog(QDialog):
 
         self.roll_button = QPushButton("ROLL")
         self.roll_button.clicked.connect(lambda: self._propose_initiative(self.template_list.currentRow()))
+        
+        self.add_button = QPushButton("ADD")
+        self.add_button.clicked.connect(self.accept)
+
         self.cancel_button = QPushButton("CANCEL")
 
         self.cancel_button.clicked.connect(self.reject)
 
         self.initiative_input = QSpinBox()
         self.initiative_input.setRange(-10, 50)
+
+        self.count_input = QSpinBox()
+        self.count_input.setRange(1, 20)
 
         button_layout = QHBoxLayout()
         button_layout.addWidget(self.cancel_button)
@@ -56,3 +63,12 @@ class LibraryDialog(QDialog):
 
         template = self.templates[row]
         self.initiative_input.setValue(template.roll_initiative(self.d20))
+
+    def selected_template(self) -> ParticipantTemplate | None:
+        """
+        Returns the currently selected template, or None if no template is selected.
+        """
+        row = self.template_list.currentRow()
+        if row < 0:
+            return None
+        return self.templates[row]
