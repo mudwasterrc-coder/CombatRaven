@@ -332,3 +332,25 @@ UI bugs: unsaved changes (ADD / END TURN / closeEvent), rename CANCEL, rename ov
 - Edition-friendly conditions: free text plus suggested lists (2014 / 2024), exhaustion counter.
 - Later, before publishing: choose a license, SRD 5.2 attribution, packaging (PyInstaller,
   include assets as package data).
+
+## 2026-12-03
+
+### Added
+- LibraryDialog ("FROM LIBRARY"): template list, count, proposed initiative (d20 + bonus
+  when a template is chosen, ROLL rerolls, the DM can type their own); ADD requires a
+  chosen template.
+- MainWindow.open_library_dialog + FROM LIBRARY button: adds numbered copies through
+  Combat.add_from_template and marks unsaved changes.
+- roll_initiative(d20=None) falls back to a real d20, so callers can pass their die through.
+
+### Fixed
+- build_window created the library storage twice.
+
+### Tests
+323 passing.
+
+### Next
+- Edit/remove templates in the library.
+- Edition-friendly conditions: free text plus suggested lists (2014 / 2024), exhaustion counter.
+- Later, before publishing: choose a license, SRD 5.2 attribution, packaging (PyInstaller,
+  include assets as package data).
