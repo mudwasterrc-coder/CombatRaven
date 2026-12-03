@@ -38,3 +38,11 @@ def test_selecting_a_template_proposes_initiative(qtbot):
     dialog.template_list.setCurrentRow(1)
 
     assert dialog.initiative_input.value() == 15
+
+def test_library_dialog_rolls_a_real_d20_without_a_given_die(qtbot):
+    dialog = LibraryDialog(make_templates())
+    qtbot.addWidget(dialog)
+
+    dialog.template_list.setCurrentRow(0)
+
+    assert 3 <= dialog.initiative_input.value() <= 22
