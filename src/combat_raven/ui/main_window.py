@@ -13,6 +13,7 @@ from PySide6.QtCore import Qt, QSize
 from PySide6.QtGui import QIcon
 
 from combat_raven.storage.participant_storage import ParticipantStorage
+from combat_raven.ui.library_dialog import LibraryDialog
 from combat_raven.ui.theme import RAVEN_LOGO
 from combat_raven.models.combat import Combat
 from combat_raven.models.combatant import Combatant
@@ -77,6 +78,8 @@ class MainWindow(QMainWindow):
 
         self.end_turn_button = QPushButton("END TURN")
         self.add_combatant_button = QPushButton("ADD COMBATANT")
+        self.from_library_button = QPushButton("FROM LIBRARY")
+        self.from_library_button.clicked.connect(self.open_library_dialog)
         self.save_combat_button = QPushButton("SAVE COMBAT")
         self.save_combat_button.clicked.connect(
             self.save_combat
@@ -120,6 +123,7 @@ class MainWindow(QMainWindow):
         turn_bar.addWidget(self.current_turn_label)
         turn_bar.addStretch()
         turn_bar.addWidget(self.sort_by_initiative_button)
+        turn_bar.addWidget(self.from_library_button)
         turn_bar.addWidget(self.add_combatant_button)
         turn_bar.addWidget(self.start_combat_button)
         turn_bar.addWidget(self.end_turn_button)
@@ -589,3 +593,23 @@ class MainWindow(QMainWindow):
         self.participant_storage.save(library)
 
         self.status_label.setText(f"SAVED TO LIBRARY: {combatant.name}")
+
+    def open_library_dialog(self) -> None:
+        """
+        Opens the dialog for selecting a participant template from the library.
+        """
+        templates = self.participant_storage.load().list()
+
+        dialog = LibraryDialog(templates, parent=self)
+
+        if not dialog.exec():
+            return
+
+        self.combat.add_from_template(
+            template=dialog.selected_template(),
+            count=dialog.count_input.value(),
+            initiative=dialog.initiative_input.value()
+        )
+
+        self.has_unsaved_changes = True
+        self.refresh()

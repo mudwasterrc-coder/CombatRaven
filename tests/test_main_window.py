@@ -1,16 +1,18 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QCloseEvent
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QMessageBox, QSpinBox
 
 from combat_raven.models.combat import Combat
 from combat_raven.ui.main_window import MainWindow
-from combat_raven.models.combatant import Combatant
+from combat_raven.models.combatant import Combatant, CombatantType
 from combat_raven.ui.combatants_container import CombatantsContainer
 from combat_raven.repositories.combat_repository import CombatRepository
 from combat_raven.models.effect import Effect
 from combat_raven.models.effect_template import EffectTemplate
 from combat_raven.ui.unsaved_changes_dialog import UnsavedChangesDialog
 from combat_raven.storage.participant_storage import ParticipantStorage
+from combat_raven.models.participant_template import ParticipantTemplate
+from combat_raven.repositories.participant_repository import ParticipantRepository
 
 
 def test_main_window_can_start_with_no_combatants(qtbot):
@@ -2108,3 +2110,45 @@ def test_card_menu_saves_combatant_to_library(qtbot, monkeypatch, tmp_path):
     card.save_to_library_action.trigger()
 
     assert storage.load().get_by_name("Goblin") is not None
+
+def test_from_library_adds_numbered_copies(qtbot, monkeypatch, tmp_path):
+    storage = ParticipantStorage(tmp_path / "participants.json")
+    library = ParticipantRepository()
+    library.add(
+        ParticipantTemplate(
+            name="Goblin",
+            combatant_type=CombatantType.ENEMY,
+            max_hp=7,
+        )
+    )
+    storage.save(library)
+
+    combat = Combat()
+    window = MainWindow(combat, participant_storage=storage)
+    qtbot.addWidget(window)
+
+    class FakeDialog:
+        def __init__(self, templates, parent=None):
+            self.templates = templates
+            self.count_input = QSpinBox()
+            self.count_input.setValue(3)
+            self.initiative_input = QSpinBox()
+            self.initiative_input.setValue(14)
+
+        def exec(self):
+            return 1
+
+        def selected_template(self):
+            return self.templates[0]
+
+    monkeypatch.setattr(
+        "combat_raven.ui.main_window.LibraryDialog",
+        FakeDialog,
+    )
+
+    window.open_library_dialog()
+
+    assert [c.name for c in combat.combatants] == ["Goblin 1", "Goblin 2", "Goblin 3"]
+    assert all(c.initiative == 14 for c in combat.combatants)
+    assert window.has_unsaved_changes
+    assert window.combatants_layout.count() == 3
