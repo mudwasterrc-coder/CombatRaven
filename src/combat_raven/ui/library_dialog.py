@@ -37,7 +37,7 @@ class LibraryDialog(QDialog):
         self.roll_button.clicked.connect(lambda: self._propose_initiative(self.template_list.currentRow()))
         
         self.add_button = QPushButton("ADD")
-        self.add_button.clicked.connect(self.accept)
+        self.add_button.clicked.connect(self._add)
 
         self.cancel_button = QPushButton("CANCEL")
 
@@ -81,3 +81,12 @@ class LibraryDialog(QDialog):
         if row < 0:
             return None
         return self.templates[row]
+
+    def _add (self) -> None:
+        """
+        Accepts the dialog and emits the accepted signal.
+        """
+        if self.selected_template() is None:
+            return
+        
+        self.accept()

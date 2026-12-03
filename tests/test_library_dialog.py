@@ -75,3 +75,14 @@ def test_library_dialog_returns_the_dms_choice(qtbot):
     assert dialog.selected_template().name == "Goblin"
     assert dialog.count_input.value() == 3
     assert dialog.initiative_input.value() == 16
+
+def test_add_without_a_template_does_nothing(qtbot):
+    dialog = LibraryDialog(make_templates())
+    qtbot.addWidget(dialog)
+
+    accepted = []
+    dialog.accepted.connect(lambda: accepted.append(True))
+
+    dialog.add_button.click()
+
+    assert accepted == []
