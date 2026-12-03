@@ -1,5 +1,6 @@
 from PySide6.QtWidgets import (
     QDialog,
+    QSpinBox,
     QVBoxLayout,
     QListWidget,
     QListWidgetItem,
@@ -14,8 +15,10 @@ class LibraryDialog(QDialog):
     Dialog for selecting a participant template from the library.
     """
 
-    def __init__(self, templates: list[ParticipantTemplate], parent=None) -> None:
+    def __init__(self, templates: list[ParticipantTemplate], d20=None, parent=None) -> None:
         super().__init__(parent)
+
+        self.d20 = d20 
 
         self.templates = templates
 
@@ -27,28 +30,27 @@ class LibraryDialog(QDialog):
         for template in self.templates:
             item = QListWidgetItem(template.name)
             self.template_list.addItem(item)
+        self.template_list.currentRowChanged.connect(self._propose_initiative)
 
-        self.select_button = QPushButton("SELECT")
         self.cancel_button = QPushButton("CANCEL")
 
-        self.select_button.clicked.connect(self._select)
         self.cancel_button.clicked.connect(self.reject)
 
+        self.initiative_input = QSpinBox()
+        self.initiative_input.setRange(-10, 50)
+
         button_layout = QHBoxLayout()
-        button_layout.addWidget(self.select_button)
         button_layout.addWidget(self.cancel_button)
+
+        button_layout.addWidget(self.initiative_input)
 
         layout.addWidget(self.template_list)
         layout.addLayout(button_layout)
 
-    def _select(self):
-        selected_items = self.template_list.selectedItems()
-        if selected_items:
-            selected_name = selected_items[0].text()
-            for template in self.templates:
-                if template.name == selected_name:
-                    self.selected_template = template
-                    break
-            else:
-                self.selected_template = None
-            self.accept()
+
+    def _propose_initiative(self, row: int) -> None:
+        if row < 0:
+            return
+
+        template = self.templates[row]
+        self.initiative_input.setValue(template.roll_initiative(self.d20))

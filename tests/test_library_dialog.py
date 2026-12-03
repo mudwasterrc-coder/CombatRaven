@@ -30,3 +30,11 @@ def test_library_dialog_lists_templates(qtbot):
     ]
 
     assert names == ["Goblin", "Wizard"]
+
+def test_selecting_a_template_proposes_initiative(qtbot):
+    dialog = LibraryDialog(make_templates(), d20=lambda: 12)
+    qtbot.addWidget(dialog)
+
+    dialog.template_list.setCurrentRow(1)
+
+    assert dialog.initiative_input.value() == 15

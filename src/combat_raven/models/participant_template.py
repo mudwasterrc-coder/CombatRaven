@@ -37,10 +37,13 @@ class ParticipantTemplate:
             combatant_type=self.combatant_type,
         )
 
-    def roll_initiative(self, d20=lambda: random.randint(1, 20)) -> int:
+    def roll_initiative(self, d20=None) -> int:
         """
         Rolls initiative: a d20 plus this template's initiative bonus.
         """
+        if d20 is None:
+            d20 = lambda: random.randint(1, 20)
+            
         return d20() + self.initiative_bonus
 
     def create_combatants(self, count: int, initiative: int, first_number: int = 1) -> list[Combatant]:
