@@ -24,7 +24,6 @@ def build_window(data_dir: Path) -> MainWindow:
     """
     Builds the main application window with an empty combat.
     """
-    participant_storage = ParticipantStorage(data_dir / "participants.json")
 
     combat = Combat()
     repository = CombatRepository(data_dir / "encounters")
