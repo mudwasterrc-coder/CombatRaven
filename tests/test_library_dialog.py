@@ -1,0 +1,32 @@
+from combat_raven.models.combatant import CombatantType
+from combat_raven.models.participant_template import ParticipantTemplate
+from combat_raven.ui.library_dialog import LibraryDialog
+
+
+def make_templates() -> list[ParticipantTemplate]:
+    return [
+        ParticipantTemplate(
+            name="Goblin",
+            combatant_type=CombatantType.ENEMY,
+            max_hp=7,
+            initiative_bonus=2,
+        ),
+        ParticipantTemplate(
+            name="Wizard",
+            combatant_type=CombatantType.ALLY,
+            max_hp=18,
+            initiative_bonus=3,
+        ),
+    ]
+
+
+def test_library_dialog_lists_templates(qtbot):
+    dialog = LibraryDialog(make_templates())
+    qtbot.addWidget(dialog)
+
+    names = [
+        dialog.template_list.item(row).text()
+        for row in range(dialog.template_list.count())
+    ]
+
+    assert names == ["Goblin", "Wizard"]
