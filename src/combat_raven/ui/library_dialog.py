@@ -32,6 +32,8 @@ class LibraryDialog(QDialog):
             self.template_list.addItem(item)
         self.template_list.currentRowChanged.connect(self._propose_initiative)
 
+        self.roll_button = QPushButton("ROLL")
+        self.roll_button.clicked.connect(lambda: self._propose_initiative(self.template_list.currentRow()))
         self.cancel_button = QPushButton("CANCEL")
 
         self.cancel_button.clicked.connect(self.reject)

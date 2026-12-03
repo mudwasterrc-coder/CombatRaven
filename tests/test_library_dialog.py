@@ -46,3 +46,14 @@ def test_library_dialog_rolls_a_real_d20_without_a_given_die(qtbot):
     dialog.template_list.setCurrentRow(0)
 
     assert 3 <= dialog.initiative_input.value() <= 22
+
+def test_roll_button_rerolls_initiative(qtbot):
+    rolls = iter([5, 18])
+    dialog = LibraryDialog(make_templates(), d20=lambda: next(rolls))
+    qtbot.addWidget(dialog)
+
+    dialog.template_list.setCurrentRow(0)
+    assert dialog.initiative_input.value() == 7
+
+    dialog.roll_button.click()
+    assert dialog.initiative_input.value() == 20
